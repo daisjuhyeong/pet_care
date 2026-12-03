@@ -37,7 +37,9 @@ export function Layout({ route, pets, pet, aiStatus, aiLabel, onSelectPet, child
             <a key={item.path} href={`#${item.path}`} className={item.match(route) ? 'nav-item active' : 'nav-item'}>
               {item.label}
               {item.path === '/claude' && aiStatus !== 'checking' && (
-                <span className={aiStatus === 'ready' ? 'soon on' : 'soon'}>{aiStatus === 'ready' ? (aiLabel ?? '연결됨') : '미연결'}</span>
+                <span className={aiStatus === 'ready' ? 'soon on' : 'soon'} title={aiStatus === 'ready' ? aiLabel : undefined}>
+                  {aiStatus === 'ready' ? '연결됨' : '미연결'}
+                </span>
               )}
             </a>
           ))}

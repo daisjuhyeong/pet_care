@@ -2,9 +2,12 @@
 // P0: 근거 기록의 복약 정보(약 이름·1회 용량·투여 횟수)가 미확인이면 복약 일정은 만들 수 없고 관찰 일정만 만들 수 있다.
 
 import { useState } from 'react';
+import { MedAskDialog } from '../components/MedAskDialog';
+import { MedCalendar, toMedPlan, type MedPlan } from '../components/MedCalendar';
+import type { AiState } from '../lib/ai/useAi';
 import { todayIso } from '../lib/dates';
 import { josa } from '../lib/korean';
-import { checkMedication, MED_FIELDS, medicationText, missingLabels } from '../lib/medication';
+import { addDays, checkMedication, doseKey, MED_FIELDS, medicationText, missingLabels } from '../lib/medication';
 import { FIELD_BY_KEY } from '../lib/structurer';
 import type { HealthRecord, Pet, ScheduleItem } from '../types';
 
@@ -16,16 +19,44 @@ interface Props {
   initialRecordId?: string;
   onAdd: (item: Pick<ScheduleItem, 'recordId' | 'kind' | 'note' | 'startDate'>) => void;
   onToggleDone: (id: string, date: string) => void;
+  /** 복약 달력의 한 칸(날짜·회차)을 먹였다고 표시하거나 되돌린다 */
+  onToggleDose: (id: string, date: string, slot: number, times: number) => void;
+  onSetPhoto: (id: string, photo: string | null) => void;
+  ai: AiState;
   onDelete: (id: string) => void;
   onEditRecord: (recordId: string) => void;
 }
 
-export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, onToggleDone, onDelete, onEditRecord }: Props) {
+export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, onToggleDone, onToggleDose, onSetPhoto, ai, onDelete, onEditRecord }: Props) {
   const today = todayIso();
   const [recordId, setRecordId] = useState(records.some((r) => r.id === initialRecordId) ? initialRecordId! : (records[0]?.id ?? ''));
   const [kind, setKind] = useState<ScheduleItem['kind']>('observation');
   const [note, setNote] = useState('');
   const [startDate, setStartDate] = useState(today);
+
+  const [asking, setAsking] = useState<MedPlan | null>(null);
+
+  /** 복약 일정의 시작일 기본값: 문서 날짜가 최근 2주 안이면 그날부터, 아니면 오늘 */
+  const medStart = (r?: HealthRecord) => (r && r.visitDate <= today && r.visitDate >= addDays(today, -14) ? r.visitDate : today);
+  const chooseKind = (next: ScheduleItem['kind'], r = records.find((x) => x.id === recordId)) => {
+    setKind(next);
+    setStartDate(next === 'medication' ? medStart(r) : today);
+  };
+
+  // 복약 달력에 올릴 일정: 근거 기록의 복약 정보가 지금도 모두 확인되어 있는 것만
+  const plans = schedules
+    .filter((s) => s.kind === 'medication')
+    .map((s) => ({ item: s, record: records.find((r) => r.id === s.recordId) }))
+    .filter((x): x is { item: ScheduleItem; record: HealthRecord } => !!x.record && checkMedication(x.record.doc).canSchedule)
+    .map((x) => toMedPlan(x.item, x.record))
+    .reverse();
+
+  /** "1/2회" — 오늘 먹였다고 표시한 회차 수 */
+  const todayDoses = (item: ScheduleItem) => {
+    const times = plans.find((p) => p.item.id === item.id)?.times ?? 1;
+    const taken = Array.from({ length: times }, (_, s) => doseKey(today, s + 1)).filter((k) => (item.doneDoses ?? []).includes(k)).length;
+    return `${taken}/${times}회`;
+  };
 
   const record = records.find((r) => r.id === recordId);
   const med = record ? checkMedication(record.doc) : null;
@@ -59,7 +90,11 @@ export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, 
             <div className="fields">
               <label className="field">
                 <span className="field-label">근거 기록</span>
-                <select id="schedule-record" value={recordId} onChange={(e) => setRecordId(e.target.value)}>
+                <select id="schedule-record" value={recordId} onChange={(e) => {
+                    setRecordId(e.target.value);
+                    chooseKind(kind, records.find((x) => x.id === e.target.value));
+                  }}
+                >
                   {records.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.visitDate} · {r.title}
@@ -101,7 +136,7 @@ export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, 
                 <span className="field-label">일정 종류</span>
                 <div className="btn-row">
                   <label className="check">
-                    <input type="radio" name="kind" checked={effectiveKind === 'observation'} onChange={() => setKind('observation')} />
+                    <input type="radio" name="kind" checked={effectiveKind === 'observation'} onChange={() => chooseKind('observation')} />
                     관찰 일정
                   </label>
                   <label className={`check${med?.canSchedule ? '' : ' disabled'}`}>
@@ -110,7 +145,7 @@ export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, 
                       name="kind"
                       disabled={!med?.canSchedule}
                       checked={effectiveKind === 'medication'}
-                      onChange={() => setKind('medication')}
+                      onChange={() => chooseKind('medication')}
                     />
                     복약 일정
                     {!med?.canSchedule && <span className="chip chip-unconfirmed">복약 정보 미확인</span>}
@@ -180,6 +215,17 @@ export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, 
                     <div className="btn-row">
                       {paused ? (
                         <span />
+                      ) : item.kind === 'medication' ? (
+                        <a
+                          className="link small"
+                          href="#med-calendar"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            document.getElementById('med-calendar')?.scrollIntoView({ behavior: 'smooth' });
+                          }}
+                        >
+                          오늘 {todayDoses(item)} · 달력에서 표시
+                        </a>
                       ) : (
                         <label className="check">
                           <input type="checkbox" checked={done} onChange={() => onToggleDone(item.id, today)} />
@@ -197,6 +243,12 @@ export function SchedulePage({ pet, records, schedules, initialRecordId, onAdd, 
           )}
         </section>
       </div>
+
+      <MedCalendar plans={plans} today={today} onToggleDose={onToggleDose} onSetPhoto={onSetPhoto} onAsk={setAsking} />
+
+      {asking && (
+        <MedAskDialog ai={ai} pet={pet} record={asking.record} medName={asking.name} photo={schedules.find((s) => s.id === asking.item.id)?.photo} onClose={() => setAsking(null)} />
+      )}
     </>
   );
 }

@@ -38,6 +38,12 @@ const val = (doc: StructuredDoc, key: FieldKey) => doc.fields[key].value.trim();
 
 export function buildHeadline(doc: StructuredDoc, fallbackPetName: string): string {
   const pet = val(doc, 'petName') || fallbackPetName;
+  if (doc.docType === 'medguide') {
+    const when = has(doc, 'diagnosisDate') ? `${val(doc, 'diagnosisDate')}에 ` : '';
+    return has(doc, 'medName')
+      ? `${withJosa(pet, '은/는')} ${when}「${val(doc, 'medName')}」 복약 안내를 받았어요.`
+      : `${withJosa(pet, '이/가')} 받은 복약안내문에서 약 이름을 아직 확인하지 못했어요. 원문을 보고 직접 확인해 주세요.`;
+  }
   if (!has(doc, 'diseaseName')) {
     return `${withJosa(pet, '이/가')} 받은 문서에서 병명을 아직 확인하지 못했어요. 원문을 보고 직접 확인해 주세요.`;
   }
@@ -63,7 +69,7 @@ export function buildSummary(doc: StructuredDoc, fallbackPetName: string): Summa
   const med = checkMedication(doc);
   if (med.hasAny) lines.push({ label: '문서에 적힌 복약 정보', text: medicationText(doc), fieldKey: 'medName' });
   if (has(doc, 'vetName')) {
-    lines.push({ label: '진단한 수의사', text: val(doc, 'vetName'), fieldKey: 'vetName' });
+    lines.push({ label: doc.docType === 'medguide' ? '안내한 수의사' : '진단한 수의사', text: val(doc, 'vetName'), fieldKey: 'vetName' });
   }
 
   const missing: PendingItem[] = [];
@@ -73,7 +79,9 @@ export function buildSummary(doc: StructuredDoc, fallbackPetName: string): Summa
     if (!field.value.trim()) {
       // 복약 정보는 일부만 적혀 있을 때에만 빠진 값을 확인 대상으로 안내한다 (진단서에는 원래 없는 항목)
       const medGap = med.hasAny && MED_REQUIRED.includes(f.key);
-      if (!f.essential && !medGap) continue;
+      // 복약안내문에는 진단 내용(발병일·예후 소견 등)이 원래 없으므로, 복약 정보와 날짜만 확인 대상으로 본다
+      const essential = doc.docType === 'medguide' ? f.key === 'diagnosisDate' || MED_REQUIRED.includes(f.key) : f.essential;
+      if (!essential && !medGap) continue;
       missing.push({
         fieldKey: f.key,
         label: f.label,
@@ -99,6 +107,7 @@ export const fieldLabel = (key: FieldKey) => FIELD_BY_KEY[key].label;
 const DOC_TYPE_LABEL: Record<StructuredDoc['docType'], string> = {
   diagnosis: '진단서',
   prescription: '처방전',
+  medguide: '복약안내문',
   unknown: '진료 기록',
 };
 

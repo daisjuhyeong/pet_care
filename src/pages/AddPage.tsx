@@ -153,6 +153,11 @@ export function AddPage({ pet, ai, onReady }: Props) {
                 </button>
               )}
             </div>
+            <div className="btn-row">
+              <button type="button" className="btn" disabled={!!busy} onClick={() => handleSample('sample-medguide.png', 'image/png')}>
+                예제 복약안내문 (사진)
+              </button>
+            </div>
             <p className="muted small sample-note">복약 정보까지 적힌 문서예요. 아래는 1회 용량 칸이 비어 있는 다른 날짜의 문서입니다.</p>
             <div className="btn-row">
               <button type="button" className="btn" disabled={!!busy} onClick={() => handleSample('sample-diagnosis-no-dose.png', 'image/png')}>

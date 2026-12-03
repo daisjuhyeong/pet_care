@@ -121,7 +121,7 @@ export function ReviewPage({ pet, pets, draft, ai, onSelectPet, onSave }: Props)
         </div>
       )}
 
-      {!isManual && draft.doc.docType !== 'diagnosis' && (
+      {!isManual && draft.doc.docType !== 'diagnosis' && draft.doc.docType !== 'medguide' && (
         <p className="banner info">
           {draft.doc.docType === 'prescription'
             ? '처방전으로 보여요. 복약 정보는 약 한 가지만 나눠 읽고, 표로 된 처방 내역은 잘 읽지 못해요. 원문을 보고 직접 확인해 주세요.'

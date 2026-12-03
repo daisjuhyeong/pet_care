@@ -124,6 +124,10 @@ export const LABELS: LabelDef[] = [
   { alias: '진단연월일', target: 'diagnosisDate', enters: 'body' },
   { alias: '진단일', target: 'diagnosisDate', enters: 'body' },
   { alias: '진료일', target: 'diagnosisDate', enters: 'body' },
+  // 복약안내문(복약지도서)은 진단일 대신 약을 지은 날이 적혀 있다
+  { alias: '조제 연월일', target: 'diagnosisDate', enters: 'body' },
+  { alias: '조제연월일', target: 'diagnosisDate', enters: 'body' },
+  { alias: '조제일', target: 'diagnosisDate', enters: 'body' },
   { alias: '예후 소견', target: 'prognosis', enters: 'body' },
   { alias: '예후소견', target: 'prognosis', enters: 'body' },
   { alias: '예후', target: 'prognosis', enters: 'body', weak: true },

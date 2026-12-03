@@ -37,3 +37,43 @@ export function medicationText(doc: StructuredDoc): string {
 
 /** "약 이름·1회 용량이 미확인이라 …" 같은 안내에 쓸 항목 이름 목록 */
 export const missingLabels = (check: MedicationCheck) => check.missing.map((m) => m.label).join('·');
+
+/* ───────────── 복약 달력 ───────────── */
+
+/** "하루 2회", "1일 3회", "하루 두 번" → 하루에 먹이는 횟수. 읽지 못하면 1 */
+export function timesPerDay(text: string): number {
+  const digits = text.match(/(\d+)\s*(?:회|번)/);
+  if (digits) return Math.min(6, Math.max(1, Number(digits[1])));
+  const words: Record<string, number> = { 한: 1, 두: 2, 세: 3, 네: 4 };
+  const word = text.match(/([한두세네])\s*(?:번|차례)/);
+  return word ? words[word[1]] : 1;
+}
+
+/** "7일간", "5일 동안", "2주" → 먹이는 날 수. 적혀 있지 않으면 null (기간 미확인) */
+export function durationDays(text: string): number | null {
+  const weeks = text.match(/(\d+)\s*주/);
+  if (weeks) return Math.min(60, Number(weeks[1]) * 7);
+  const days = text.match(/(\d+)\s*일/);
+  return days ? Math.min(60, Math.max(1, Number(days[1]))) : null;
+}
+
+/** 기간이 미확인인 일정은 달력에 우선 이만큼만 그린다 */
+export const UNKNOWN_DURATION_DAYS = 7;
+
+/** 하루 중 몇 번째 회차인지 보여 줄 이름 */
+export function slotLabels(times: number): string[] {
+  if (times === 1) return ['하루 1번'];
+  if (times === 2) return ['아침', '저녁'];
+  if (times === 3) return ['아침', '점심', '저녁'];
+  return Array.from({ length: times }, (_, i) => `${i + 1}번째`);
+}
+
+/** 먹였다고 표시한 회차의 키. slot 은 1부터 */
+export const doseKey = (date: string, slot: number) => `${date}#${slot}`;
+
+/** YYYY-MM-DD 에 n일을 더한 날짜 */
+export function addDays(iso: string, n: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d + n);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}

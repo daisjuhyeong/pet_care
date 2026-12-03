@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>예제 복약안내문 (가상 데이터)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; font-family: "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .page { width: 827px; height: 1170px; padding: 34px 58px; position: relative; }
+  .banner { border: 1.5px dashed #b0562f; color: #b0562f; text-align: center; font-size: 13px; padding: 6px; letter-spacing: 0.5px; }
+  h1 { text-align: center; font-size: 34px; letter-spacing: 22px; margin: 18px 0 16px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  td, th { border: 1.2px solid #222; padding: 11px 12px; vertical-align: middle; }
+  th { background: #f1f1ee; font-weight: 500; text-align: center; width: 118px; }
+  th.sub { width: 92px; }
+  td { word-break: keep-all; }
+  td.tall { height: 84px; line-height: 1.75; }
+  th.section { text-align: left; padding-left: 14px; font-weight: 700; }
+  .closing { margin: 22px 0 6px; text-align: center; font-size: 17px; }
+  .date { text-align: center; font-size: 16px; margin-bottom: 12px; }
+  .hospital { font-size: 15.5px; line-height: 1.7; padding-left: 250px; }
+  .foot { position: absolute; left: 58px; right: 58px; bottom: 34px; }
+  h1 { letter-spacing: 14px; margin-bottom: 4px; }
+  .sub-title { text-align: center; font-size: 14.5px; color: #333; margin: 0 0 16px; }
+  .pill { position: absolute; right: 58px; top: 78px; width: 104px; height: 64px; border: 1.2px solid #222; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fafaf7; }
+</style>
+</head>
+<body>
+<!-- 예제 복약안내문. 약국·동물병원에서 약과 함께 주는 안내문으로, 약사법의 용어로는 "복약지도서"다. 모든 내용은 가상 데이터. -->
+<div class="page">
+  <div class="banner">예제 문서 · 가상 데이터 — 서비스 시연용이며 실제 복약안내문이 아닙니다</div>
+  <div class="pill" aria-hidden="true">
+    <svg width="84" height="44" viewBox="0 0 84 44"><g transform="rotate(-18 42 22)"><rect x="12" y="9" width="60" height="26" rx="13" fill="#f0a35a" stroke="#222" stroke-width="1.4"/><path d="M42 11v22" stroke="#222" stroke-width="1.2"/></g></svg>
+  </div>
+  <h1>복약안내문</h1>
+  <p class="sub-title">(복약지도서) 약을 먹이기 전에 읽어 주세요</p>
+  <table>
+    <tr><th rowspan="2">동물의 표시</th><th class="sub">종류</th><td>개</td><th class="sub">품종</th><td>말티즈</td></tr>
+    <tr><th class="sub">동물명</th><td>두부</td><th class="sub">연령</th><td>5세</td></tr>
+    <tr><th>병명</th><td colspan="4">슬개골 내측 탈구 (좌측, 2기)</td></tr>
+    <tr><th>조제 연월일</th><td colspan="4">2026년 12월 1일</td></tr>
+    <tr><th colspan="5" class="section">복약 정보</th></tr>
+    <tr><th colspan="2">약품명</th><td>가상보조정</td><th class="sub">1회 용량</th><td>1정</td></tr>
+    <tr><th colspan="2">복용 횟수</th><td>하루 1회</td><th class="sub">복용 기간</th><td>5일 동안</td></tr>
+    <tr><th>주의사항</th><td colspan="4" class="tall">저녁 식사 뒤에 먹여 주세요. 구토나 설사가 이어지면 병원에 연락해 주세요.</td></tr>
+  </table>
+  <p class="closing">위와 같이 복약을 안내합니다.</p>
+  <p class="date">2026년 12월 1일</p>
+  <div class="hospital">
+    동물병원 명칭: 가상동물병원<br />
+    주소: 서울특별시 가상구 시연로 34<br />
+    전화번호: 02-000-0000<br />
+    수의사 성명: 박수의 (인)
+  </div>
+  <div class="banner foot">예제 문서 · 가상 데이터</div>
+</div>
+</body>
+</html>

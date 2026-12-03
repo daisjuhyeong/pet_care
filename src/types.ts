@@ -108,7 +108,7 @@ export interface FieldValue {
   rawText?: string;
 }
 
-export type DocType = 'diagnosis' | 'prescription' | 'unknown';
+export type DocType = 'diagnosis' | 'prescription' | 'medguide' | 'unknown';
 
 export interface StructuredDoc {
   docType: DocType;
@@ -146,8 +146,12 @@ export interface ScheduleItem {
   note: string;
   /** YYYY-MM-DD */
   startDate: string;
-  /** 완료 표시한 날짜들 (YYYY-MM-DD) */
+  /** 완료 표시한 날짜들 (YYYY-MM-DD). 복약 일정은 그날 먹일 회차를 모두 표시한 날 */
   doneDates: string[];
+  /** 복약 일정: 먹였다고 표시한 회차들 ("YYYY-MM-DD#1" = 그날 첫 번째) → lib/medication.ts doseKey */
+  doneDoses?: string[];
+  /** 복약 일정: 보호자가 올린 알약 사진 (작게 줄인 data URL) */
+  photo?: string;
   createdAt: string;
 }
 

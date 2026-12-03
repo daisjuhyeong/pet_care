@@ -104,6 +104,27 @@ export function App() {
     });
   };
 
+  /** 복약 달력의 한 칸을 표시한다. 그날 회차를 모두 표시하면 그날을 완료한 날로도 센다 */
+  const toggleDose = (id: string, date: string, slot: number, times: number) => {
+    if (date > todayIso()) return;
+    update({
+      ...data,
+      schedules: data.schedules.map((s) => {
+        if (s.id !== id) return s;
+        const key = `${date}#${slot}`;
+        const doneDoses = (s.doneDoses ?? []).includes(key) ? (s.doneDoses ?? []).filter((k) => k !== key) : [...(s.doneDoses ?? []), key];
+        const allDone = Array.from({ length: times }, (_, i) => `${date}#${i + 1}`).every((k) => doneDoses.includes(k));
+        const doneDates = allDone ? [...new Set([...s.doneDates, date])] : s.doneDates.filter((d) => d !== date);
+        return { ...s, doneDoses, doneDates };
+      }),
+    });
+  };
+
+  const setSchedulePhoto = (id: string, photo: string | null) => {
+    const ok = update({ ...data, schedules: data.schedules.map((s) => (s.id !== id ? s : { ...s, photo: photo ?? undefined })) });
+    if (ok && photo) setToast('알약 사진을 넣었어요');
+  };
+
   const saveGuide = (guide: CareGuide) => {
     if (update({ ...data, guides: { ...data.guides, [guide.recordId]: guide } })) setToast('관리 가이드를 만들었어요');
   };
@@ -160,6 +181,9 @@ export function App() {
         initialRecordId={scheduleMatch[1]}
         onAdd={addSchedule}
         onToggleDone={toggleScheduleDone}
+        onToggleDose={toggleDose}
+        onSetPhoto={setSchedulePhoto}
+        ai={ai}
         onDelete={deleteSchedule}
         onEditRecord={editRecord}
       />

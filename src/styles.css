@@ -253,3 +253,41 @@ select { border: 1px solid var(--line); background: #fff; border-radius: 10px; p
 .plain-list { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
 .reread .btn-row { margin-bottom: 6px; }
 .reread .banner { margin: 8px 0 0; }
+
+/* ───────────── 복약 달력 ───────────── */
+.med-calendar { margin-top: 18px; }
+.med-legend { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 10px; }
+.med-legend li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.med-legend-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.med-legend .btn-row { margin: 0; flex-wrap: nowrap; }
+.pill-photo { position: relative; padding: 0; border: 2px solid var(--line); background: #fff; border-radius: 50%; overflow: visible; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.pill-photo img, .pill-photo svg { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.pill-photo svg { padding: 14%; }
+.pill-photo.big { width: 56px; height: 56px; flex: none; }
+.pill-photo.dose { width: 40px; height: 40px; margin-bottom: 14px; }
+.pill-photo.dose img, .pill-photo.dose svg { opacity: .45; filter: grayscale(.5); }
+.pill-photo.dose.taken { border-color: var(--green); }
+.pill-photo.dose.taken img, .pill-photo.dose.taken svg { opacity: 1; filter: none; }
+.pill-photo.dose:disabled { cursor: default; opacity: .45; }
+.pill-photo .tick { position: absolute; right: -5px; top: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.pill-photo .slot { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-head { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 0; }
+.cal-day { min-height: 92px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.cal-day.off { background: transparent; border-style: dashed; opacity: .55; }
+.cal-day.today { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft); }
+.cal-date { font-size: 12px; font-weight: 700; color: var(--muted); }
+.cal-date em { font-style: normal; color: var(--green); }
+.cal-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.link.small { font-size: 13px; }
+
+/* ───────────── 먹일 때 궁금한 점 창 ───────────── */
+.modal-back { position: fixed; inset: 0; background: rgba(27, 42, 35, 0.45); z-index: 30; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; overflow: auto; }
+.modal { background: var(--surface); border-radius: 16px; padding: 20px 22px; width: min(640px, 100%); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
+.modal h2 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.modal-pill { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); }
+.modal .ask-form { display: flex; gap: 8px; margin: 8px 0 10px; }
+.modal .ask-form input { flex: 1; }
+.answer-q { font-weight: 700; margin: 12px 0 6px; }
+.answer-summary { margin: 0 0 8px; line-height: 1.6; }
+@media (max-width: 720px) { .med-legend li { flex-wrap: wrap; } .cal-day { min-height: 70px; padding: 4px; } .pill-photo.dose { width: 30px; height: 30px; } }

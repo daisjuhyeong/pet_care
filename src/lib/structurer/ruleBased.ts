@@ -150,6 +150,7 @@ function detectDocType(rows: Row[], doc: StructuredDoc): DocType {
     .map((r) => r.text)
     .join('')
     .replace(/\s+/g, '');
+  if (all.includes('복약안내문') || all.includes('복약지도서') || all.includes('복약안내서')) return 'medguide';
   if (all.includes('처방전')) return 'prescription';
   // 제목 "진 단 서"는 크고 띄워 쓴 글씨라 잘못 읽히기 쉽다. 본문 단서도 함께 본다.
   const hasDiagnosisBody = (['diseaseName', 'prognosis', 'diagnosisDate'] as FieldKey[]).some((k) => doc.fields[k].evidenceRows.length > 0);
