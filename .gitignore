@@ -1,0 +1,11 @@
+node_modules/
+dist/
+artifact/
+single/
+dist-single/
+# npm install 때 scripts/copy-assets.mjs 가 자동 생성합니다
+public/vendor/
+.DS_Store
+*.local
+.env
+.env.*

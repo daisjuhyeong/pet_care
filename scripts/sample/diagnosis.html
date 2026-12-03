@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>예제 진단서 (가상 데이터)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; font-family: "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .page { width: 827px; height: 1170px; padding: 34px 58px; position: relative; }
+  .banner { border: 1.5px dashed #b0562f; color: #b0562f; text-align: center; font-size: 13px; padding: 6px; letter-spacing: 0.5px; }
+  h1 { text-align: center; font-size: 34px; letter-spacing: 22px; margin: 18px 0 16px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  td, th { border: 1.2px solid #222; padding: 11px 12px; vertical-align: middle; }
+  th { background: #f1f1ee; font-weight: 500; text-align: center; width: 118px; }
+  th.sub { width: 92px; }
+  td { word-break: keep-all; }
+  td.tall { height: 84px; line-height: 1.75; }
+  th.section { text-align: left; padding-left: 14px; font-weight: 700; }
+  .closing { margin: 22px 0 6px; text-align: center; font-size: 17px; }
+  .date { text-align: center; font-size: 16px; margin-bottom: 12px; }
+  .hospital { font-size: 15.5px; line-height: 1.7; padding-left: 250px; }
+  .foot { position: absolute; left: 58px; right: 58px; bottom: 34px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="banner">예제 문서 · 가상 데이터 — 서비스 시연용이며 실제 진단서가 아닙니다</div>
+  <h1>진단서</h1>
+  <table>
+    <tr><th rowspan="2">동물 소유자</th><th class="sub">성명</th><td colspan="3">김보호</td></tr>
+    <tr><th class="sub">주소</th><td colspan="3">서울특별시 가상구 예제로 12</td></tr>
+    <tr><th>사육 장소</th><td colspan="4">위 주소와 같음</td></tr>
+    <tr><th rowspan="4">동물의 표시</th><th class="sub">종류</th><td>개</td><th class="sub">품종</th><td>말티즈</td></tr>
+    <tr><th class="sub">동물명</th><td>두부</td><th class="sub">성별</th><td>수컷 (중성화)</td></tr>
+    <tr><th class="sub">연령</th><td>5세</td><th class="sub">모색</th><td>흰색</td></tr>
+    <tr><th class="sub">특징</th><td colspan="3">없음</td></tr>
+    <tr><th>병명</th><td colspan="4" id="disease">슬개골 내측 탈구 (좌측, 2기)</td></tr>
+    <tr><th>발병 연월일</th><td colspan="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일</td></tr>
+    <tr><th>진단 연월일</th><td colspan="4" id="diagnosis-date">2026년 11월 28일</td></tr>
+    <tr><th>예후 소견</th><td colspan="4" class="tall" id="prognosis">체중 관리와 미끄럼 방지 등 생활 환경 관리를 병행하면 경과는 양호할 것으로 판단됨. 다리를 저는 증상이 심해지거나 통증 반응이 보이면 재진이 필요함.</td></tr>
+    <tr><th>그 밖의 사항</th><td colspan="4" id="notes">2주 후 재진 권장</td></tr>
+    <tr><th colspan="5" class="section">복약 정보</th></tr>
+    <tr><th colspan="2">약품명</th><td id="med-name">가상정</td><th class="sub">1회 용량</th><td id="med-dose">1정</td></tr>
+    <tr><th colspan="2">투여 횟수</th><td id="med-frequency">하루 2회</td><th class="sub">투여 기간</th><td id="med-duration">7일간</td></tr>
+  </table>
+  <p class="closing">위와 같이 진단합니다.</p>
+  <p class="date" id="issue-date">2026년 11월 28일</p>
+  <div class="hospital">
+    동물병원 명칭: 가상동물병원<br />
+    주소: 서울특별시 가상구 시연로 34<br />
+    전화번호: 02-000-0000<br />
+    면허번호: 제 00000 호<br />
+    수의사 성명: 박수의 (인)
+  </div>
+  <div class="banner foot">예제 문서 · 가상 데이터</div>
+</div>
+<script>
+  // 두 번째 예제: 주소 끝에 ?variant=no-dose 를 붙이면 "1회 용량" 칸이 비어 있는 다른 날짜의 진단서가 된다.
+  // (용량이 미확인일 때 복약 일정이 막히는 흐름을 시연하기 위한 문서)
+  if (new URLSearchParams(location.search).get('variant') === 'no-dose') {
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    set('disease', '외이염 (우측)');
+    set('diagnosis-date', '2026년 10월 17일');
+    set('issue-date', '2026년 10월 17일');
+    set('prognosis', '귀 세정과 점이액 사용을 병행하면 경과는 양호할 것으로 판단됨. 가려움이 심해지거나 분비물이 늘어나면 재진이 필요함.');
+    set('notes', '1주 후 재진 권장');
+    set('med-name', '가상점이액');
+    set('med-dose', '');
+    set('med-frequency', '하루 1회');
+    set('med-duration', '5일 동안');
+  }
+</script>
+</body>
+</html>

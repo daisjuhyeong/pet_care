@@ -1,0 +1,33 @@
+{
+  "name": "pet-health-record",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI 기반 반려동물 맞춤형 건강 관리 서비스 — 진단서를 읽고 정리하는 웹앱 (팀 강형욱)",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/copy-assets.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:artifact": "npm run build && node scripts/make-artifact.mjs",
+    "build:single": "tsc --noEmit && node scripts/make-single.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/kor": "^1.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
